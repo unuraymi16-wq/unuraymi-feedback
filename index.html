@@ -704,25 +704,30 @@
   <span class="footer-tagline">Tour Operator & Lodges · Crafting extraordinary South American journeys</span>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" crossorigin="anonymous"></script>
 <script>
-  // Fallback if jsdelivr fails
-  if (typeof emailjs === 'undefined') {
-    var s = document.createElement('script');
-    s.src = 'https://unpkg.com/@emailjs/browser@4/dist/email.min.js';
-    document.head.appendChild(s);
-  }
-</script>
-<script>
-  // ═══════════════════════════════════════════════════════════════
-  //  EMAILJS CREDENTIALS — paste your three values here
-  //  Setup guide at the bottom of this file
-  // ═══════════════════════════════════════════════════════════════
+  // ── EmailJS direct REST API — no external SDK needed ────────────
   const EMAILJS_PUBLIC_KEY  = 'Jm8zmhVs9cySMP68p';
   const EMAILJS_SERVICE_ID  = 'service_74awk9w';
   const EMAILJS_TEMPLATE_ID = 'template_prhnkwm';
 
-  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+  async function sendViaEmailJS(params) {
+    const payload = {
+      service_id:      EMAILJS_SERVICE_ID,
+      template_id:     EMAILJS_TEMPLATE_ID,
+      user_id:         EMAILJS_PUBLIC_KEY,
+      template_params: params
+    };
+    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error('EmailJS ' + res.status + ': ' + txt);
+    }
+    return res;
+  }
 
   // ── Star ratings display ─────────────────────────────────────────
   function starLabel(val) {
@@ -813,14 +818,14 @@
     errorMsg.style.display   = 'none';
 
     try {
-      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, buildParams());
+      await sendViaEmailJS(buildParams());
       btn.style.display        = 'none';
       sendingMsg.style.display = 'none';
       successPanel.style.display = 'block';
       window.scrollTo({ top: document.getElementById('submitSection').offsetTop - 40, behavior: 'smooth' });
     } catch (err) {
-      console.error('EmailJS error:', err);
-      btn.disabled     = false;
+      console.error('Send error:', err);
+      btn.disabled      = false;
       btn.style.opacity = '1';
       sendingMsg.style.display = 'none';
       errorMsg.style.display   = 'block';
