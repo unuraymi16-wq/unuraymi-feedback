@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Unuraymi · Journey Feedback</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --ink:#0a0c0e;--parchment:#f6f2eb;--gold:#b8923a;--gold-light:#d4aa55;
+      --gold-pale:#f5e9cc;--warm:#1c1208;--slate:#2c3540;--white:#ffffff;
+      --border:rgba(184,146,58,0.2);
+    }
+    html{scroll-behavior:smooth;}
+    body{font-family:'Crimson Pro',serif;background:var(--parchment);color:var(--ink);font-size:18px;line-height:1.7;overflow-x:hidden;}
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:var(--warm);}
+    ::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+
+    /* ── HERO ── */
+    .hero{
+      min-height:38vh;background:var(--warm);position:relative;
+      display:flex;flex-direction:column;justify-content:center;overflow:hidden;
+    }
+    .hero-bg{
+      position:absolute;inset:0;
+      background-image:
+        radial-gradient(circle at 15% 60%,rgba(184,146,58,0.18) 0%,transparent 50%),
+        radial-gradient(circle at 85% 25%,rgba(184,146,58,0.09) 0%,transparent 40%);
+    }
+    .hero-inner{position:relative;z-index:2;max-width:900px;margin:0 auto;padding:64px 48px;}
+    .hero-label{
+      font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.38em;
+      text-transform:uppercase;color:var(--gold);margin-bottom:20px;
+      display:flex;align-items:center;gap:12px;
+    }
+    .hero-label::before{content:'';width:32px;height:1px;background:var(--gold);}
+    .hero-title{
+      font-family:'Cinzel',serif;font-size:clamp(2rem,5vw,3.8rem);
+      font-weight:700;color:var(--white);line-height:1.05;margin-bottom:10px;
+    }
+    .hero-subtitle{
+      font-family:'Cinzel',serif;font-size:clamp(1rem,2vw,1.4rem);
+      font-weight:400;color:var(--gold);letter-spacing:0.08em;margin-bottom:28px;
+    }
+    .hero-desc{
+      font-family:'Crimson Pro',serif;font-size:1.05rem;font-weight:300;
+      font-style:italic;color:rgba(255,255,255,0.55);max-width:520px;
+      border-left:2px solid var(--gold);padding-left:20px;line-height:1.8;
+    }
+
+    /* ── TRIP BADGE ── */
+    .trip-badge{
+      background:var(--white);border:1px solid var(--border);
+      max-width:900px;margin:-28px auto 0;position:relative;z-index:10;
+      padding:24px 40px;display:flex;align-items:center;gap:32px;
+      flex-wrap:wrap;border-radius:3px;box-shadow:0 8px 40px rgba(0,0,0,0.07);
+    }
+    .badge-item{display:flex;flex-direction:column;gap:2px;}
+    .badge-label{font-family:'Jost',sans-serif;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);}
+    .badge-value{font-family:'Cinzel',serif;font-size:0.95rem;color:var(--warm);font-weight:600;}
+    .badge-div{width:1px;height:40px;background:var(--border);}
+
+    /* ── FORM BODY ── */
+    .form-body{max-width:900px;margin:56px auto 80px;padding:0 48px;}
+
+    /* ── SECTION BLOCK ── */
+    .section-block{margin-bottom:64px;}
+    .section-head{display:flex;align-items:center;gap:16px;margin-bottom:32px;}
+    .section-num{
+      font-family:'Cinzel',serif;font-size:2.2rem;font-weight:700;
+      color:var(--gold);opacity:0.35;line-height:1;min-width:36px;
+    }
+    .section-titles{display:flex;flex-direction:column;gap:2px;}
+    .section-label-tag{
+      font-family:'Jost',sans-serif;font-size:9px;letter-spacing:0.3em;
+      text-transform:uppercase;color:var(--gold);
+    }
+    .section-title{
+      font-family:'Cinzel',serif;font-size:1.3rem;font-weight:600;color:var(--warm);
+    }
+    .section-rule{flex:1;height:1px;background:var(--border);}
+
+    /* ── QUESTION GROUPS ── */
+    .q-group{display:flex;flex-direction:column;gap:28px;}
+    .q-item{}
+    .q-label{
+      font-family:'Jost',sans-serif;font-size:0.78rem;letter-spacing:0.1em;
+      text-transform:uppercase;color:var(--slate);margin-bottom:12px;display:block;
+    }
+    .q-hint{
+      font-family:'Crimson Pro',serif;font-size:0.9rem;font-style:italic;
+      color:rgba(0,0,0,0.4);margin-bottom:10px;display:block;
+    }
+
+    /* ── STAR RATING ── */
+    .star-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+    .star-group{display:flex;flex-direction:row-reverse;gap:4px;}
+    .star-group input{display:none;}
+    .star-group label{
+      font-size:1.6rem;cursor:pointer;color:#d5c9b0;
+      transition:color 0.15s,transform 0.1s;line-height:1;
+    }
+    .star-group input:checked ~ label,
+    .star-group label:hover,
+    .star-group label:hover ~ label{color:var(--gold);}
+    .star-group label:hover{transform:scale(1.15);}
+    .star-caption{
+      font-family:'Jost',sans-serif;font-size:0.7rem;letter-spacing:0.12em;
+      text-transform:uppercase;color:rgba(0,0,0,0.35);margin-left:4px;
+    }
+
+    /* ── SCALE ── */
+    .scale-row{display:flex;gap:8px;align-items:center;}
+    .scale-row input[type=radio]{display:none;}
+    .scale-row label{
+      width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+      font-family:'Jost',sans-serif;font-size:0.8rem;font-weight:500;
+      border:1px solid var(--border);border-radius:2px;cursor:pointer;
+      color:rgba(0,0,0,0.45);transition:all 0.15s;background:var(--white);
+    }
+    .scale-row input[type=radio]:checked + label{
+      background:var(--gold);color:var(--white);border-color:var(--gold);font-weight:600;
+    }
+    .scale-row label:hover{border-color:var(--gold);color:var(--gold);}
+    .scale-ends{display:flex;justify-content:space-between;margin-top:6px;}
+    .scale-end-label{font-family:'Jost',sans-serif;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(0,0,0,0.3);}
+
+    /* ── TEXTAREA ── */
+    textarea{
+      width:100%;min-height:110px;padding:16px 20px;
+      font-family:'Crimson Pro',serif;font-size:1rem;line-height:1.7;
+      background:var(--white);border:1px solid var(--border);border-radius:2px;
+      color:var(--ink);resize:vertical;outline:none;
+      transition:border-color 0.2s,box-shadow 0.2s;
+    }
+    textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,146,58,0.08);}
+    textarea::placeholder{color:rgba(0,0,0,0.28);font-style:italic;}
+
+    /* ── SELECT ── */
+    select{
+      padding:12px 20px;font-family:'Jost',sans-serif;font-size:0.85rem;
+      background:var(--white);border:1px solid var(--border);border-radius:2px;
+      color:var(--ink);outline:none;cursor:pointer;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b8923a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 16px center;
+      padding-right:40px;min-width:220px;
+      transition:border-color 0.2s;
+    }
+    select:focus{border-color:var(--gold);}
+
+    /* ── CHECKBOX GROUP ── */
+    .check-grid{display:flex;flex-wrap:wrap;gap:10px;}
+    .check-item{display:flex;align-items:center;gap:8px;cursor:pointer;}
+    .check-item input{display:none;}
+    .check-box{
+      width:20px;height:20px;border:1px solid var(--border);border-radius:2px;
+      background:var(--white);display:flex;align-items:center;justify-content:center;
+      transition:all 0.15s;flex-shrink:0;
+    }
+    .check-item input:checked + .check-box{background:var(--gold);border-color:var(--gold);}
+    .check-item input:checked + .check-box::after{content:'✓';color:white;font-size:11px;font-weight:700;}
+    .check-text{font-family:'Jost',sans-serif;font-size:0.8rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--slate);}
+
+    /* ── DIVIDER ── */
+    .ornament{text-align:center;margin:48px 0;color:var(--gold);opacity:0.4;font-size:1.2rem;letter-spacing:0.4em;}
+
+    /* ── SUBMIT SECTION ── */
+    .submit-section{
+      background:var(--warm);padding:56px 48px;text-align:center;
+      border-radius:3px;margin-top:64px;
+    }
+    .submit-label{
+      font-family:'Jost',sans-serif;font-size:9px;letter-spacing:0.35em;
+      text-transform:uppercase;color:var(--gold);margin-bottom:12px;
+    }
+    .submit-title{
+      font-family:'Cinzel',serif;font-size:1.6rem;font-weight:600;
+      color:var(--white);margin-bottom:10px;
+    }
+    .submit-note{
+      font-family:'Crimson Pro',serif;font-size:0.95rem;font-style:italic;
+      color:rgba(255,255,255,0.45);margin-bottom:36px;
+    }
+    .btn-submit{
+      font-family:'Jost',sans-serif;font-size:0.75rem;letter-spacing:0.25em;
+      text-transform:uppercase;background:transparent;color:var(--gold);
+      border:1px solid var(--gold);padding:16px 48px;cursor:pointer;
+      border-radius:2px;transition:all 0.25s;
+    }
+    .btn-submit:hover{background:var(--gold);color:var(--warm);}
+
+    /* ── SENDING ── */
+    .sending-msg{
+      display:none;font-family:'Jost',sans-serif;font-size:0.78rem;
+      letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.45);
+      margin-top:20px;
+    }
+    /* ── ERROR ── */
+    .error-msg{
+      display:none;margin-top:20px;font-family:'Crimson Pro',serif;
+      font-size:0.95rem;font-style:italic;color:#e8a87c;line-height:1.7;
+    }
+    .error-msg a{color:var(--gold-light);}
+
+    /* ── SUCCESS PANEL ── */
+    .success-panel{display:none;margin-top:12px;}
+    .success-icon{font-size:2rem;color:var(--gold);margin-bottom:16px;letter-spacing:0.4em;}
+    .success-title{
+      font-family:'Cinzel',serif;font-size:1.4rem;font-weight:600;
+      color:var(--white);margin-bottom:12px;
+    }
+    .success-body{
+      font-family:'Crimson Pro',serif;font-size:1rem;font-style:italic;
+      color:rgba(255,255,255,0.5);max-width:480px;margin:0 auto 40px;line-height:1.8;
+    }
+
+    /* ── TOURRADAR NUDGE ── */
+    .tourradar-nudge{
+      background:rgba(255,255,255,0.05);border:1px solid rgba(184,146,58,0.3);
+      border-radius:3px;padding:36px 40px;max-width:520px;margin:0 auto;
+    }
+    .tr-label{
+      font-family:'Jost',sans-serif;font-size:9px;letter-spacing:0.3em;
+      text-transform:uppercase;color:var(--gold);margin-bottom:12px;
+    }
+    .tr-body{
+      font-family:'Crimson Pro',serif;font-size:1rem;font-style:italic;
+      color:rgba(255,255,255,0.5);margin-bottom:24px;line-height:1.75;
+    }
+    .btn-tourradar{
+      display:inline-block;font-family:'Jost',sans-serif;font-size:0.72rem;
+      letter-spacing:0.22em;text-transform:uppercase;text-decoration:none;
+      background:var(--gold);color:var(--warm);padding:14px 36px;
+      border-radius:2px;transition:all 0.25s;font-weight:600;
+    }
+    .btn-tourradar:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 8px 24px rgba(184,146,58,0.3);}
+
+    /* ── FOOTER ── */
+    footer{
+      background:var(--ink);padding:32px 48px;
+      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+    }
+    .footer-brand{font-family:'Cinzel',serif;font-size:1rem;font-weight:600;color:var(--gold);}
+    .footer-tagline{font-family:'Crimson Pro',serif;font-size:0.85rem;font-style:italic;color:rgba(255,255,255,0.3);}
+
+    @media(max-width:640px){
+      .hero-inner,.form-body,.submit-section{padding:40px 24px;}
+      .trip-badge{padding:20px 24px;}
+      .scale-row label{width:32px;height:32px;}
+      footer{padding:24px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-label">Unuraymi Tour Operator & Lodges</div>
+    <h1 class="hero-title">Journey Feedback</h1>
+    <div class="hero-subtitle">Patagonia · Buenos Aires · Iguazú · Salta</div>
+    <p class="hero-desc">Your reflections help us craft even more extraordinary experiences. We are grateful you chose to travel with us.</p>
+  </div>
+</header>
+
+<!-- TRIP BADGE -->
+<div class="trip-badge">
+  <div class="badge-item">
+    <span class="badge-label">Tour</span>
+    <span class="badge-value">Southern Passage</span>
+  </div>
+  <div class="badge-div"></div>
+  <div class="badge-item">
+    <span class="badge-label">Dates</span>
+    <span class="badge-value">Feb 13 – 25, 2025</span>
+  </div>
+  <div class="badge-div"></div>
+  <div class="badge-item">
+    <span class="badge-label">Regions</span>
+    <span class="badge-value">Chile · Argentina · Brazil</span>
+  </div>
+  <div class="badge-div"></div>
+  <div class="badge-item">
+    <span class="badge-label">Duration</span>
+    <span class="badge-value">13 Days</span>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="form-body">
+<form id="feedbackForm">
+
+  <!-- ── 01. TRIP PLANNING & COMMUNICATION ── -->
+  <div class="section-block">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <div class="section-titles">
+        <span class="section-label-tag">Pre-Departure</span>
+        <span class="section-title">Trip Planning & Communication</span>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+    <div class="q-group">
+
+      <div class="q-item">
+        <label class="q-label">How would you rate the overall pre-trip planning experience?</label>
+        <div class="star-row">
+          <div class="star-group" id="stars-planning">
+            <input type="radio" id="p5" name="rating_planning" value="5"/><label for="p5">★</label>
+            <input type="radio" id="p4" name="rating_planning" value="4"/><label for="p4">★</label>
+            <input type="radio" id="p3" name="rating_planning" value="3"/><label for="p3">★</label>
+            <input type="radio" id="p2" name="rating_planning" value="2"/><label for="p2">★</label>
+            <input type="radio" id="p1" name="rating_planning" value="1"/><label for="p1">★</label>
+          </div>
+          <span class="star-caption">Exceptional</span>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">How responsive and clear was our team's communication before your trip?</label>
+        <div class="scale-row">
+          <input type="radio" id="comm1" name="communication" value="1"/><label for="comm1">1</label>
+          <input type="radio" id="comm2" name="communication" value="2"/><label for="comm2">2</label>
+          <input type="radio" id="comm3" name="communication" value="3"/><label for="comm3">3</label>
+          <input type="radio" id="comm4" name="communication" value="4"/><label for="comm4">4</label>
+          <input type="radio" id="comm5" name="communication" value="5"/><label for="comm5">5</label>
+          <input type="radio" id="comm6" name="communication" value="6"/><label for="comm6">6</label>
+          <input type="radio" id="comm7" name="communication" value="7"/><label for="comm7">7</label>
+          <input type="radio" id="comm8" name="communication" value="8"/><label for="comm8">8</label>
+          <input type="radio" id="comm9" name="communication" value="9"/><label for="comm9">9</label>
+          <input type="radio" id="comm10" name="communication" value="10"/><label for="comm10">10</label>
+        </div>
+        <div class="scale-ends">
+          <span class="scale-end-label">Needs improvement</span>
+          <span class="scale-end-label">Excellent</span>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Did the trip documentation (itinerary, packing list, visa guidance) feel thorough and useful?</label>
+        <span class="q-hint">e.g. Were you surprised by anything that wasn't mentioned? Was anything missing?</span>
+        <textarea name="docs_feedback" placeholder="Share your thoughts…"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Was there anything about the planning process we could improve for future travellers?</label>
+        <textarea name="planning_improve" placeholder="Any suggestions are warmly welcomed…"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="ornament">✦ · · · ✦ · · · ✦</div>
+
+  <!-- ── 02. TOUR QUALITY & CONTENT ── -->
+  <div class="section-block">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <div class="section-titles">
+        <span class="section-label-tag">On the Ground</span>
+        <span class="section-title">Overall Tour Quality & Content</span>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+    <div class="q-group">
+
+      <div class="q-item">
+        <label class="q-label">Overall, how would you rate the quality of your journey?</label>
+        <div class="star-row">
+          <div class="star-group">
+            <input type="radio" id="tq5" name="rating_tour" value="5"/><label for="tq5">★</label>
+            <input type="radio" id="tq4" name="rating_tour" value="4"/><label for="tq4">★</label>
+            <input type="radio" id="tq3" name="rating_tour" value="3"/><label for="tq3">★</label>
+            <input type="radio" id="tq2" name="rating_tour" value="2"/><label for="tq2">★</label>
+            <input type="radio" id="tq1" name="rating_tour" value="1"/><label for="tq1">★</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Which destinations or experiences stood out most to you?</label>
+        <span class="q-hint">Torres del Paine, Buenos Aires, Iguazú Falls, Salinas Grandes/Purmamarca…</span>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" name="highlight" value="patagonia"/><span class="check-box"></span><span class="check-text">Patagonia Trek</span></label>
+          <label class="check-item"><input type="checkbox" name="highlight" value="buenosaires"/><span class="check-box"></span><span class="check-text">Buenos Aires</span></label>
+          <label class="check-item"><input type="checkbox" name="highlight" value="iguazu"/><span class="check-box"></span><span class="check-text">Iguazú Falls</span></label>
+          <label class="check-item"><input type="checkbox" name="highlight" value="salinas"/><span class="check-box"></span><span class="check-text">Salinas Grandes</span></label>
+          <label class="check-item"><input type="checkbox" name="highlight" value="purmamarca"/><span class="check-box"></span><span class="check-text">Purmamarca</span></label>
+          <label class="check-item"><input type="checkbox" name="highlight" value="stargazing"/><span class="check-box"></span><span class="check-text">Andean Stargazing</span></label>
+          <label class="check-item"><input type="checkbox" name="highlight" value="tango"/><span class="check-box"></span><span class="check-text">Tango Show</span></label>
+          <label class="check-item"><input type="checkbox" name="highlight" value="glaciergrey"/><span class="check-box"></span><span class="check-text">Glacier Grey</span></label>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Was the pace and structure of the itinerary right for you?</label>
+        <select name="pace">
+          <option value="" disabled selected>Select one…</option>
+          <option value="too-fast">Too fast — I needed more time</option>
+          <option value="slightly-fast">Slightly rushed in places</option>
+          <option value="perfect">Perfect balance throughout</option>
+          <option value="slightly-slow">A little slow in places</option>
+          <option value="too-slow">Too much downtime</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Was there an activity or experience you felt was missing, or one you would replace?</label>
+        <textarea name="content_gap" placeholder="We love honest creative feedback…"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">What was the single most memorable moment of your trip?</label>
+        <textarea name="best_moment" placeholder="Take us there with you…" style="min-height:90px;"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="ornament">✦ · · · ✦ · · · ✦</div>
+
+  <!-- ── 03. ACCOMMODATION ── -->
+  <div class="section-block">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <div class="section-titles">
+        <span class="section-label-tag">Rest & Comfort</span>
+        <span class="section-title">Accommodation</span>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+    <div class="q-group">
+
+      <div class="q-item">
+        <label class="q-label">How would you rate the quality and comfort of your accommodations overall?</label>
+        <div class="star-row">
+          <div class="star-group">
+            <input type="radio" id="ac5" name="rating_accom" value="5"/><label for="ac5">★</label>
+            <input type="radio" id="ac4" name="rating_accom" value="4"/><label for="ac4">★</label>
+            <input type="radio" id="ac3" name="rating_accom" value="3"/><label for="ac3">★</label>
+            <input type="radio" id="ac2" name="rating_accom" value="2"/><label for="ac2">★</label>
+            <input type="radio" id="ac1" name="rating_accom" value="1"/><label for="ac1">★</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Which property did you enjoy most, and why?</label>
+        <span class="q-hint">Almacruz (Santiago), Refugio Paine Grande, HD Hotel (Puerto Natales), Bristol (Buenos Aires), Foz de Iguaçu, Viento del Norte (Jujuy)…</span>
+        <textarea name="best_hotel" placeholder="Feel free to mention specific details — staff, views, meals…"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Were there any properties that fell short of expectations?</label>
+        <textarea name="worst_hotel" placeholder="Honest feedback helps us curate better…"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">How well did the accommodation choices reflect the spirit of each destination?</label>
+        <div class="scale-row">
+          <input type="radio" id="asp1" name="accom_spirit" value="1"/><label for="asp1">1</label>
+          <input type="radio" id="asp2" name="accom_spirit" value="2"/><label for="asp2">2</label>
+          <input type="radio" id="asp3" name="accom_spirit" value="3"/><label for="asp3">3</label>
+          <input type="radio" id="asp4" name="accom_spirit" value="4"/><label for="asp4">4</label>
+          <input type="radio" id="asp5" name="accom_spirit" value="5"/><label for="asp5">5</label>
+          <input type="radio" id="asp6" name="accom_spirit" value="6"/><label for="asp6">6</label>
+          <input type="radio" id="asp7" name="accom_spirit" value="7"/><label for="asp7">7</label>
+          <input type="radio" id="asp8" name="accom_spirit" value="8"/><label for="asp8">8</label>
+          <input type="radio" id="asp9" name="accom_spirit" value="9"/><label for="asp9">9</label>
+          <input type="radio" id="asp10" name="accom_spirit" value="10"/><label for="asp10">10</label>
+        </div>
+        <div class="scale-ends">
+          <span class="scale-end-label">Generic</span>
+          <span class="scale-end-label">Perfectly curated</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="ornament">✦ · · · ✦ · · · ✦</div>
+
+  <!-- ── 04. TRANSPORTATION ── -->
+  <div class="section-block">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <div class="section-titles">
+        <span class="section-label-tag">Getting There</span>
+        <span class="section-title">Transportation</span>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+    <div class="q-group">
+
+      <div class="q-item">
+        <label class="q-label">How smooth and reliable were the ground transfers throughout your trip?</label>
+        <div class="star-row">
+          <div class="star-group">
+            <input type="radio" id="tr5" name="rating_transport" value="5"/><label for="tr5">★</label>
+            <input type="radio" id="tr4" name="rating_transport" value="4"/><label for="tr4">★</label>
+            <input type="radio" id="tr3" name="rating_transport" value="3"/><label for="tr3">★</label>
+            <input type="radio" id="tr2" name="rating_transport" value="2"/><label for="tr2">★</label>
+            <input type="radio" id="tr1" name="rating_transport" value="1"/><label for="tr1">★</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Were there any connection points or flight timings that felt stressful or poorly managed?</label>
+        <span class="q-hint">E.g. the PNT → SCL → EZE routing, or the Iguazú → Jujuy connection…</span>
+        <textarea name="transport_issues" placeholder="Any close calls, delays or stressful transitions?"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">How would you describe the quality and comfort of your private vehicle transfers?</label>
+        <select name="vehicle_comfort">
+          <option value="" disabled selected>Select one…</option>
+          <option value="excellent">Excellent — clean, comfortable, punctual</option>
+          <option value="good">Good overall</option>
+          <option value="mixed">Mixed — varied by region</option>
+          <option value="below">Below expectations</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Any specific comments on drivers, guides in vehicles, or scenic routes?</label>
+        <textarea name="transport_comments" placeholder="Your drivers' local knowledge can be as memorable as the destination…"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="ornament">✦ · · · ✦ · · · ✦</div>
+
+  <!-- ── 05. LOGISTICS & GUIDES ── -->
+  <div class="section-block">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <div class="section-titles">
+        <span class="section-label-tag">In the Field</span>
+        <span class="section-title">Overall Logistics & Guides</span>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+    <div class="q-group">
+
+      <div class="q-item">
+        <label class="q-label">How would you rate your local guides overall?</label>
+        <div class="star-row">
+          <div class="star-group">
+            <input type="radio" id="gu5" name="rating_guides" value="5"/><label for="gu5">★</label>
+            <input type="radio" id="gu4" name="rating_guides" value="4"/><label for="gu4">★</label>
+            <input type="radio" id="gu3" name="rating_guides" value="3"/><label for="gu3">★</label>
+            <input type="radio" id="gu2" name="rating_guides" value="2"/><label for="gu2">★</label>
+            <input type="radio" id="gu1" name="rating_guides" value="1"/><label for="gu1">★</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Did any guide go above and beyond? Please name them if you remember.</label>
+        <textarea name="guide_praise" placeholder="Recognising excellence matters to us…" style="min-height:80px;"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">How well did the on-the-ground logistics flow day-to-day?</label>
+        <div class="scale-row">
+          <input type="radio" id="log1" name="logistics" value="1"/><label for="log1">1</label>
+          <input type="radio" id="log2" name="logistics" value="2"/><label for="log2">2</label>
+          <input type="radio" id="log3" name="logistics" value="3"/><label for="log3">3</label>
+          <input type="radio" id="log4" name="logistics" value="4"/><label for="log4">4</label>
+          <input type="radio" id="log5" name="logistics" value="5"/><label for="log5">5</label>
+          <input type="radio" id="log6" name="logistics" value="6"/><label for="log6">6</label>
+          <input type="radio" id="log7" name="logistics" value="7"/><label for="log7">7</label>
+          <input type="radio" id="log8" name="logistics" value="8"/><label for="log8">8</label>
+          <input type="radio" id="log9" name="logistics" value="9"/><label for="log9">9</label>
+          <input type="radio" id="log10" name="logistics" value="10"/><label for="log10">10</label>
+        </div>
+        <div class="scale-ends">
+          <span class="scale-end-label">Chaotic</span>
+          <span class="scale-end-label">Seamless</span>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Were there moments where you felt unsupported or confused on the ground?</label>
+        <textarea name="logistics_gap" placeholder="Specific moments, days, or locations where we could have done better…"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Did the trip represent good value for the price paid?</label>
+        <select name="value">
+          <option value="" disabled selected>Select one…</option>
+          <option value="exceptional">Exceptional value — exceeded every expectation</option>
+          <option value="good">Good value overall</option>
+          <option value="fair">Fair — met expectations</option>
+          <option value="below">Below the value I expected</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="ornament">✦ · · · ✦ · · · ✦</div>
+
+  <!-- ── 06. FINAL THOUGHTS ── -->
+  <div class="section-block">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <div class="section-titles">
+        <span class="section-label-tag">Closing Thoughts</span>
+        <span class="section-title">Looking Ahead</span>
+      </div>
+      <div class="section-rule"></div>
+    </div>
+    <div class="q-group">
+
+      <div class="q-item">
+        <label class="q-label">How likely are you to travel with Unuraymi again?</label>
+        <div class="scale-row">
+          <input type="radio" id="ret1" name="return" value="1"/><label for="ret1">1</label>
+          <input type="radio" id="ret2" name="return" value="2"/><label for="ret2">2</label>
+          <input type="radio" id="ret3" name="return" value="3"/><label for="ret3">3</label>
+          <input type="radio" id="ret4" name="return" value="4"/><label for="ret4">4</label>
+          <input type="radio" id="ret5" name="return" value="5"/><label for="ret5">5</label>
+          <input type="radio" id="ret6" name="return" value="6"/><label for="ret6">6</label>
+          <input type="radio" id="ret7" name="return" value="7"/><label for="ret7">7</label>
+          <input type="radio" id="ret8" name="return" value="8"/><label for="ret8">8</label>
+          <input type="radio" id="ret9" name="return" value="9"/><label for="ret9">9</label>
+          <input type="radio" id="ret10" name="return" value="10"/><label for="ret10">10</label>
+        </div>
+        <div class="scale-ends">
+          <span class="scale-end-label">Unlikely</span>
+          <span class="scale-end-label">Absolutely</span>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Would you recommend Unuraymi to a friend or family member?</label>
+        <select name="recommend">
+          <option value="" disabled selected>Select one…</option>
+          <option value="definitely">Definitely — already have</option>
+          <option value="yes">Yes, without hesitation</option>
+          <option value="probably">Probably yes</option>
+          <option value="unsure">I'm not sure</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Are there any regions or experiences you'd love to explore with us in the future?</label>
+        <textarea name="future_ideas" placeholder="Atacama, Galápagos, Peruvian Amazon, Carretera Austral…?"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">Is there anything else you'd like to share with the Unuraymi team?</label>
+        <textarea name="final_thoughts" placeholder="We read every word." style="min-height:130px;"></textarea>
+      </div>
+
+      <div class="q-item">
+        <label class="q-label">May we use an anonymised excerpt of your feedback in our communications?</label>
+        <select name="consent">
+          <option value="" disabled selected>Select one…</option>
+          <option value="yes-named">Yes, and you may include my name</option>
+          <option value="yes-anon">Yes, but please keep it anonymous</option>
+          <option value="no">No, keep this private</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-section" id="submitSection">
+    <div class="submit-label">Thank You</div>
+    <h2 class="submit-title">Your Feedback Is a Gift</h2>
+    <p class="submit-note">Every journey shapes the next. We are honoured to have been your guide.</p>
+    <button type="submit" class="btn-submit" id="submitBtn">Submit Feedback</button>
+    <div class="sending-msg" id="sendingMsg">Sending your feedback…</div>
+    <div class="error-msg" id="errorMsg">Something went wrong — please try again or email us directly at <a href="/cdn-cgi/l/email-protection#7503101b01140635001b0007140c181c5b161a18"><span class="__cf_email__" data-cfemail="ceb8aba0baafbd8ebba0bbbcafb7a3a7e0ada1a3">[email&#160;protected]</span></a></div>
+    <div class="success-panel" id="successPanel">
+      <div class="success-icon">✦</div>
+      <h3 class="success-title">Your reflections have been received.</h3>
+      <p class="success-body">Thank you for taking the time to share your experience with us. Your feedback has been sent directly to the Unuraymi team and will help shape every journey that follows.</p>
+      <div class="tourradar-nudge">
+        <div class="tr-label">One more minute of your time?</div>
+        <p class="tr-body">If you enjoyed your trip, a public review on TourRadar helps other adventurers discover Unuraymi — and means the world to our small team.</p>
+        <a href="https://www.tourradar.com/review/unu-raymi-expeditions?whitelabel=yes&subscription=no&utm_source=Website&utm_medium=display&utm_campaign=Reviews_form_link" target="_blank" rel="noopener" class="btn-tourradar">
+          Leave a Review on TourRadar &nbsp;→
+        </a>
+      </div>
+    </div>
+  </div>
+
+</form>
+</div>
+
+<footer>
+  <span class="footer-brand">UNURAYMI</span>
+  <span class="footer-tagline">Tour Operator & Lodges · Crafting extraordinary South American journeys</span>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  // ═══════════════════════════════════════════════════════════════
+  //  EMAILJS CREDENTIALS — paste your three values here
+  //  Setup guide at the bottom of this file
+  // ═══════════════════════════════════════════════════════════════
+  const EMAILJS_PUBLIC_KEY  = 'Jm8zmhVs9cySMP68p';
+  const EMAILJS_SERVICE_ID  = 'service_74awk9w';
+  const EMAILJS_TEMPLATE_ID = 'template_prhnkwm';
+
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+  // ── Star ratings display ─────────────────────────────────────────
+  function starLabel(val) {
+    const map = {'1':'★☆☆☆☆','2':'★★☆☆☆','3':'★★★☆☆','4':'★★★★☆','5':'★★★★★'};
+    return val && map[val] ? map[val] + ' (' + val + '/5)' : '—';
+  }
+
+  // ── Read any named field ─────────────────────────────────────────
+  function getVal(name) {
+    const el = document.querySelector('[name="' + name + '"]');
+    if (!el) return '—';
+    if (el.tagName === 'SELECT') return el.options[el.selectedIndex]?.text || '—';
+    return el.value.trim() || '—';
+  }
+
+  function getRadio(name) {
+    const el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '—';
+  }
+
+  function getChecks(name) {
+    const els = [...document.querySelectorAll('input[name="' + name + '"]:checked')];
+    return els.length ? els.map(e => e.value).join(', ') : '—';
+  }
+
+  // ── Build all template params ────────────────────────────────────
+  function buildParams() {
+    return {
+      // ── routing (EmailJS template uses these as To / CC)
+      to_email:   'ventas@unuraymi.com',
+      cc_email:   'unuraymi16@gmail.com',
+      trip_name:  'Patagonia · Buenos Aires · Iguazú · Salta — Feb 13–25',
+      submitted:  new Date().toLocaleString('en-GB', {dateStyle:'full', timeStyle:'short'}),
+
+      // 01 Planning
+      rating_planning:  starLabel(getRadio('rating_planning')),
+      communication:    getRadio('communication') + '/10',
+      docs_feedback:    getVal('docs_feedback'),
+      planning_improve: getVal('planning_improve'),
+
+      // 02 Tour
+      rating_tour:   starLabel(getRadio('rating_tour')),
+      highlights:    getChecks('highlight'),
+      pace:          getVal('pace'),
+      content_gap:   getVal('content_gap'),
+      best_moment:   getVal('best_moment'),
+
+      // 03 Accommodation
+      rating_accom:  starLabel(getRadio('rating_accom')),
+      best_hotel:    getVal('best_hotel'),
+      worst_hotel:   getVal('worst_hotel'),
+      accom_spirit:  getRadio('accom_spirit') + '/10',
+
+      // 04 Transport
+      rating_transport:   starLabel(getRadio('rating_transport')),
+      transport_issues:   getVal('transport_issues'),
+      vehicle_comfort:    getVal('vehicle_comfort'),
+      transport_comments: getVal('transport_comments'),
+
+      // 05 Logistics & Guides
+      rating_guides:  starLabel(getRadio('rating_guides')),
+      guide_praise:   getVal('guide_praise'),
+      logistics:      getRadio('logistics') + '/10',
+      logistics_gap:  getVal('logistics_gap'),
+      value:          getVal('value'),
+
+      // 06 Closing
+      return_likelihood: getRadio('return') + '/10',
+      recommend:         getVal('recommend'),
+      future_ideas:      getVal('future_ideas'),
+      final_thoughts:    getVal('final_thoughts'),
+      consent:           getVal('consent'),
+    };
+  }
+
+  // ── Submit ───────────────────────────────────────────────────────
+  document.getElementById('feedbackForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn          = document.getElementById('submitBtn');
+    const sendingMsg   = document.getElementById('sendingMsg');
+    const successPanel = document.getElementById('successPanel');
+    const errorMsg     = document.getElementById('errorMsg');
+
+    btn.disabled = true;
+    btn.style.opacity = '0.4';
+    sendingMsg.style.display = 'block';
+    errorMsg.style.display   = 'none';
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, buildParams());
+      btn.style.display        = 'none';
+      sendingMsg.style.display = 'none';
+      successPanel.style.display = 'block';
+      window.scrollTo({ top: document.getElementById('submitSection').offsetTop - 40, behavior: 'smooth' });
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      btn.disabled     = false;
+      btn.style.opacity = '1';
+      sendingMsg.style.display = 'none';
+      errorMsg.style.display   = 'block';
+    }
+  });
+
+  /*
+  ════════════════════════════════════════════════════════════════
+   HOW TO ACTIVATE IN 5 STEPS
+  ════════════════════════════════════════════════════════════════
+
+  1. CREATE ACCOUNT
+     → https://www.emailjs.com  (free plan = 200 emails/month)
+
+  2. ADD EMAIL SERVICE
+     Dashboard → Email Services → Add New Service → Gmail
+     Connect unuraymi16@gmail.com (OAuth pop-up)
+     Note down the Service ID  e.g. service_abc123
+
+  3. CREATE EMAIL TEMPLATE
+     Dashboard → Email Templates → Create New Template
+     Paste the HTML from  unuraymi-email-template.html  into the
+     Code Editor (click the </> icon in the template editor).
+     Set these template fields:
+       Subject : New Feedback — Unuraymi Journey · {{trip_name}}
+       To Email: ventas@unuraymi.com
+       CC      : unuraymi16@gmail.com
+       Reply-To: (leave blank or use {{reply_to}} if you add that field)
+     Note down the Template ID  e.g. template_xyz789
+
+  4. GET YOUR PUBLIC KEY
+     Dashboard → Account → API Keys → Public Key
+
+  5. PASTE ALL THREE INTO THIS FILE
+     Replace YOUR_PUBLIC_KEY, YOUR_SERVICE_ID, YOUR_TEMPLATE_ID above.
+     Save, re-upload to y
